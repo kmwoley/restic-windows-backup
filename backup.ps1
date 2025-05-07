@@ -96,10 +96,17 @@ function Set-BackupState {
 function Invoke-Unlock {
     Param($SuccessLog, $ErrorLog)
 
+    if($ForceResticUnlock) {
+        "[[Unlock]] Forcing unlock of repository" | Tee-Object -Append $ErrorLog
+    else
+        return $true
+    }
+
     $locks = Invoke-Expression "$Script:ResticExe list locks --no-lock -q 3>&1 2>> $ErrorLog"
     if($LASTEXITCODE) {
         "[[Unlock]] Warning: unable to list locks." | Tee-Object -Append $ErrorLog
     }
+
     if($locks.Length -gt 0) {
         # unlock the repository (assumes this machine is the only one that will ever use it)
         Invoke-Expression "$Script:ResticExe unlock 3>&1 2>> $ErrorLog | Out-File -Append $SuccessLog"
@@ -356,6 +363,18 @@ function Send-Email {
         '[[Email]] Warning - $PSEmailServer is deprecated. Define $ResticEmailServer in secrets.ps1 instead.' | Tee-Object -Append $ErrorLog | Tee-Object -Append $SuccessLog | Write-Host
     }
 
+    # Backwards compatibility for $BackupRetryTimeout
+    if ($BackupRetryTimeout -lt 1) {
+        $BackupRetryTimeout = 15
+        '[[Config]] Warning - $BackupRetryTimeout is not setup correctly in config.ps1.' | Tee-Object -Append $ErrorLog | Tee-Object -Append $SuccessLog | Write-Host
+    }
+
+    # Backwards compatibility for $ForceResticUnlock
+    if ($null -eq $ForceResticUnlock) {
+        $ForceResticUnlock = $true
+        '[[Config]] Warning - $ForceResticUnlock is not set. Define $ForceResticUnlock in config.ps1.' | Tee-Object -Append $ErrorLog | Tee-Object -Append $SuccessLog | Write-Host
+    }
+
     $status = "SUCCESS"
     $past_failure = $false
     $body = ""
@@ -603,7 +622,7 @@ function Invoke-Main {
         # update logs prior to sending email
         if($backup_success -eq $false) {
             if($attempt_count -gt 0) {
-                "[[Backup]] Sleeping for 15 min and then retrying..." | Tee-Object -Append $success_log  | Write-Host
+                "[[Backup]] Sleeping for $BackupRetryTimeout min and then retrying..." | Tee-Object -Append $success_log  | Write-Host
             }
             else {
                 "[[Backup]] Retry limit has been reached. No more attempts to backup will be made." | Tee-Object -Append $success_log | Write-Host
@@ -621,7 +640,7 @@ function Invoke-Main {
 
         # loop exit/wait condition
         if(($backup_success -eq $false) -and ($attempt_count -gt 0)) {
-            Start-Sleep (15*60)
+            Start-Sleep ($BackupRetryTimeout *60)
         }
         else {
             break
@@ -660,7 +679,7 @@ function Invoke-Main {
         # update logs prior to sending email
         if($maintenance_success -eq $false) {
             if($attempt_count -gt 0) {
-                "[[Maintenance]] Sleeping for 15 min and then retrying..." | Tee-Object -Append $success_log | Write-Host
+                "[[Maintenance]] Sleeping for $BackupRetryTimeout min and then retrying..." | Tee-Object -Append $success_log | Write-Host
             }
             else {
                 "[[Maintenance]] Retry limit has been reached. No more attempts to run maintenance will be made." | Tee-Object -Append $success_log | Write-Host
@@ -678,7 +697,7 @@ function Invoke-Main {
 
         # loop exit/wait condition
         if(($maintenance_success -eq $false) -and ($attempt_count -gt 0)) {
-            Start-Sleep (15*60)
+            Start-Sleep ($BackupRetryTimeout*60)
         }
         else {
             break
