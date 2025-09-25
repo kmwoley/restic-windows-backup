@@ -20,6 +20,7 @@ $WindowsExcludeFile = Join-Path $InstallPath "windows.exclude"
 $LocalExcludeFile = Join-Path $InstallPath "local.exclude"
 $IgnoreMissingBackupSources = $false
 $AdditionalBackupParameters = @("--exclude-if-present", ".nobackup", "--no-scan")
+$vss_option = $true  # disable VSS usage with $false
 
 # Paths to backup
 $BackupSources = @{}

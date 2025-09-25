@@ -253,10 +253,11 @@ function Invoke-Backup {
             $root_path = Join-Path $drives[0].DriveLetter ""
         }
 
-        # determine if VSS is supported by the drive
-        $vss_option = $null
-        if(Test-VSSSupport $root_path) {
-            $vss_option = "--use-fs-snapshot"
+        # determine if VSS is wanted from config, if so test if supported.
+        $vss_option = if ($vss_option -eq $true -and (Test-VSSSupport $root_path)) { 
+            "--use-fs-snapshot" 
+        } else { 
+            $null 
         }
         
         "[[Backup]] Start $(Get-Date) [$tag]" | Out-File -Append $SuccessLog
