@@ -10,6 +10,9 @@ $SecretsScript = Join-Path $PSScriptRoot "secrets.ps1"
 # load backup configuration variables
 $ConfigScript = Join-Path $PSScriptRoot "config.ps1"
 
+# Set default encoding for log files
+$PSDefaultParameterValues = @{"Out-File:Encoding" = $LogEncoding} 
+
 # =========== end configuration =========== #
 
 # make LASTEXITCODE global to enable error checking for Invoke-Expression commands
