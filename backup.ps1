@@ -9,6 +9,7 @@ $SecretsScript = Join-Path $PSScriptRoot "secrets.ps1"
 
 # load backup configuration variables
 $ConfigScript = Join-Path $PSScriptRoot "config.ps1"
+$PSDefaultParameterValues = @{"Out-File:Encoding" = $LogEncoding} 
 
 # =========== end configuration =========== #
 
