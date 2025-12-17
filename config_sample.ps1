@@ -15,6 +15,11 @@ $GlobalRetryAttempts = 4
 $SendEmailOnSuccess = $false
 $SendEmailOnError = $true
 
+# success / fail hook URL's
+$CallHook = $false
+$HookSuccess = $null
+$HookFail = $null
+
 # backup configuration
 $WindowsExcludeFile = Join-Path $InstallPath "windows.exclude"
 $LocalExcludeFile = Join-Path $InstallPath "local.exclude"

@@ -523,6 +523,15 @@ function Invoke-HistoryCheck {
     }
 }
 
+# call hook URL
+function Invoke-HookCall {
+    Param($URL)
+    
+    if(($CallHook -eq $true) -and ($null -ne $URL)) {
+        Invoke-RestMethod $URL  | Out-Null
+    } 
+}
+
 # main function
 function Invoke-Main {
 
@@ -704,6 +713,13 @@ function Invoke-Main {
 
     # cleanup older log files
     Get-ChildItem $Script:LogPath | Where-Object {$_.CreationTime -lt $(Get-Date).AddDays(-$LogRetentionDays)} | Remove-Item
+
+    # call hook URL's
+    if ($error_count -gt 0) {
+        Invoke-HookCall $HookFail
+    } else {
+        Invoke-HookCall $HookSuccess
+    }
 
     exit $error_count
 }
